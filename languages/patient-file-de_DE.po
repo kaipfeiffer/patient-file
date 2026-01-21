@@ -1,0 +1,347 @@
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Patient File\n"
+"POT-Creation-Date: 2026-01-19 20:21+0100\n"
+"PO-Revision-Date: 2026-01-19 20:21+0100\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: Poedit 3.8\n"
+"X-Poedit-Basepath: ..\n"
+"X-Poedit-Flags-xgettext: --add-comments=translators:\n"
+"X-Poedit-WPHeader: patient-file.php\n"
+"X-Poedit-SourceCharset: UTF-8\n"
+"X-Poedit-KeywordsList: "
+"__;_e;_n:1,2;_x:1,2c;_ex:1,2c;_nx:4c,1,2;esc_attr__;esc_attr_e;esc_attr_x:1,2c;esc_html__;esc_html_e;esc_html_x:1,2c;_n_noop:1,2;_nx_noop:3c,1,2;__ngettext_noop:1,2\n"
+"X-Poedit-SearchPath-0: .\n"
+"X-Poedit-SearchPathExcluded-0: *.min.js\n"
+"X-Poedit-SearchPathExcluded-1: node_modules\n"
+"X-Poedit-SearchPathExcluded-2: vendor\n"
+
+#: includes/abstracts/class-cpt-abstract.php:364
+msgid "Add image"
+msgstr "Bild hinzufügen"
+
+#: includes/custom-post-types/class-healthcare-cpt.php:61
+#: includes/custom-post-types/class-healthcare-cpt.php:62
+#: includes/custom-post-types/class-healthcare-cpt.php:63
+#: includes/custom-post-types/class-healthcare-cpt.php:69 patient-file.php:369
+#: patient-file.php:370 patient-file.php:371 patient-file.php:377
+msgid "Healthcare"
+msgstr "Therapien"
+
+#: includes/custom-post-types/class-healthcare-cpt.php:64
+#: includes/custom-post-types/class-healthcare-cpt.php:65 patient-file.php:372
+#: patient-file.php:373
+msgid "Add New Healthcare"
+msgstr "Neues Heilmittel hinzufügen"
+
+#: includes/custom-post-types/class-healthcare-cpt.php:66 patient-file.php:374
+msgid "New Healthcare"
+msgstr "Neues Heilmittel"
+
+#: includes/custom-post-types/class-healthcare-cpt.php:67 patient-file.php:375
+msgid "Edit Healthcare"
+msgstr "Heilmittel bearbeiten"
+
+#: includes/custom-post-types/class-healthcare-cpt.php:68 patient-file.php:376
+msgid "View Healthcare"
+msgstr "Heilmittel ansehen"
+
+#: includes/custom-post-types/class-healthcare-cpt.php:94
+msgid "Healthcare Data"
+msgstr "Heilmitteldaten"
+
+#: includes/custom-post-types/class-healthcare-cpt.php:161
+#: includes/custom-post-types/class-patient-cpt.php:270
+msgid "Name"
+msgstr "Name"
+
+#: includes/custom-post-types/class-healthcare-cpt.php:162
+msgid "Type"
+msgstr "Typ"
+
+#: includes/custom-post-types/class-healthcare-cpt.php:163
+msgid "Description"
+msgstr "Beschreibung"
+
+#: includes/custom-post-types/class-healthcare-cpt.php:164
+msgid "URL"
+msgstr "URL"
+
+#: includes/custom-post-types/class-patient-cpt.php:86
+#: includes/custom-post-types/class-patient-cpt.php:88 patient-file.php:328
+#: patient-file.php:330
+msgid "Patients"
+msgstr "Patienten"
+
+#: includes/custom-post-types/class-patient-cpt.php:87 patient-file.php:329
+msgid "Patient"
+msgstr "Patient"
+
+#: includes/custom-post-types/class-patient-cpt.php:89
+#: includes/custom-post-types/class-patient-cpt.php:90 patient-file.php:331
+#: patient-file.php:332
+msgid "Add New Patient"
+msgstr "Neuen Patienten hinzufügen"
+
+#: includes/custom-post-types/class-patient-cpt.php:91 patient-file.php:333
+msgid "New Patient"
+msgstr "Neuen Patienten hinzufügen"
+
+#: includes/custom-post-types/class-patient-cpt.php:92 patient-file.php:334
+msgid "Edit Patient"
+msgstr "Patienten bearbeiten"
+
+#: includes/custom-post-types/class-patient-cpt.php:93 patient-file.php:335
+msgid "View Patient"
+msgstr "Patient anzeigen"
+
+#: includes/custom-post-types/class-patient-cpt.php:94 patient-file.php:336
+msgid "All Patients"
+msgstr "Alle Patienten"
+
+#: includes/custom-post-types/class-patient-cpt.php:116
+msgid "Patient data"
+msgstr "Patientendaten"
+
+#: includes/custom-post-types/class-patient-cpt.php:124
+msgid "Finding informationen"
+msgstr "Fund-Informationen"
+
+#: includes/custom-post-types/class-patient-cpt.php:133
+msgid "Discharge information"
+msgstr "Entlassungsinformationen"
+
+#: includes/custom-post-types/class-patient-cpt.php:271
+#: templates/single-kppf_patient.php:269
+msgid "Age"
+msgstr "Alter"
+
+#: includes/custom-post-types/class-patient-cpt.php:272
+#: templates/single-kppf_patient.php:268
+msgid "Sex"
+msgstr "Geschlecht"
+
+#: includes/custom-post-types/class-patient-cpt.php:273
+msgid "Finding date"
+msgstr "Fund-Datum"
+
+#: includes/custom-post-types/class-patient-cpt.php:274
+msgid "Finding place"
+msgstr "Fundort"
+
+#: includes/custom-post-types/class-patient-cpt.php:275
+msgid "Finder"
+msgstr "Finder"
+
+#: includes/custom-post-types/class-patient-cpt.php:276
+msgid "Address(Finder)"
+msgstr "Adresse (Finder)"
+
+#: includes/custom-post-types/class-patient-cpt.php:277
+msgid "Discharge date"
+msgstr "Entlassungsdatum"
+
+#: includes/custom-post-types/class-patient-cpt.php:278
+msgid "Discharge place"
+msgstr "Entlassungsort"
+
+#: includes/custom-post-types/class-patient-cpt.php:279
+msgid "Recipient"
+msgstr "Empfänger"
+
+#: includes/custom-post-types/class-patient-cpt.php:280
+msgid "Address(Recipient)"
+msgstr "Adresse (Empfänger)"
+
+#: includes/custom-post-types/class-patient-cpt.php:281
+msgid "Discharge condition"
+msgstr "Entlassungszustand"
+
+#: includes/helpers/class-data-table-helper.php:37
+msgid "No data available"
+msgstr "Keine Einträge verfügbar"
+
+#: includes/helpers/class-data-table-helper.php:84
+#: includes/helpers/class-data-table-helper.php:119
+msgid "Date"
+msgstr "Datum"
+
+#: includes/helpers/class-data-table-helper.php:120
+msgid "User"
+msgstr "Benutzer"
+
+#: includes/models/class-cares-model.php:62
+msgid "Amount"
+msgstr "Menge"
+
+#: includes/models/class-cares-model.php:63
+msgid "Unit"
+msgstr "Einheit"
+
+#: includes/models/class-cares-model.php:64
+#: includes/models/class-prescriptions-model.php:66
+msgid "Notice"
+msgstr "Hinweis"
+
+#: includes/models/class-diagnoses-model.php:60
+msgid "ICD Code"
+msgstr "ICD-Code"
+
+#: includes/models/class-diagnoses-model.php:61
+msgid "Diagnosis"
+msgstr "Diagnose"
+
+#: includes/models/class-prescriptions-model.php:63
+msgid "Therapy"
+msgstr "Therapie"
+
+#: includes/models/class-prescriptions-model.php:64
+msgid "Interval"
+msgstr "Intervall"
+
+#: includes/models/class-prescriptions-model.php:65
+msgid "Daily Repeats"
+msgstr "Tägliche Wiederholungen"
+
+#: includes/models/class-prescriptions-model.php:67
+msgid "Start"
+msgstr "Start"
+
+#: includes/models/class-prescriptions-model.php:68
+msgid "Until"
+msgstr "Bis"
+
+#: includes/models/class-tasks-model.php:72
+msgid "Task"
+msgstr "Aufgabe"
+
+#: includes/partials/wp-list-tables/class-diagnoses-wp-list-table.php:31
+msgid "Edit"
+msgstr "Bearbeiten"
+
+#: includes/partials/wp-list-tables/class-diagnoses-wp-list-table.php:32
+msgid "Delete"
+msgstr "Löschen"
+
+#. Description of the plugin/theme
+#: src/patient-file/edit.js:36
+msgid "Manage prescriptions and medical care of patients."
+msgstr ""
+"Verwalte Rezepte/Verschreibungen und medizinische Versorgung von Patienten."
+
+#: templates/parts/data-form-table.php:25
+msgid "Confirm"
+msgstr "Bestätigen"
+
+#: templates/parts/data-form-table.php:61 templates/parts/form.php:30
+msgid "Save"
+msgstr "Speichern"
+
+#: templates/single-kppf_patient.php:262
+msgid "Patient File for"
+msgstr "Patientenakte für"
+
+#: templates/single-kppf_patient.php:265
+msgid "Patient Name"
+msgstr "Patientenname"
+
+#: templates/single-kppf_patient.php:266
+msgid "Patient ID"
+msgstr "Patienten ID"
+
+#: templates/single-kppf_patient.php:267
+msgid "Date of Finding"
+msgstr "Fund-Datum"
+
+#: templates/single-kppf_patient.php:272
+#, php-format
+msgid "QR-Code for %s"
+msgstr "QR-Code für %s"
+
+#: templates/single-kppf_patient.php:277
+msgid "Care Plan"
+msgstr "Pflegeplan"
+
+#: templates/single-kppf_patient.php:282
+msgid "Tasks to be completed:"
+msgstr "Noch zu erledigende Aufgaben:"
+
+#: templates/single-kppf_patient.php:287 templates/single-kppf_patient.php:294
+msgid "No open tasks for today."
+msgstr "Für heute sind alle Aufgaben erledigt."
+
+#: templates/single-kppf_patient.php:299
+msgid "Create Care Notice"
+msgstr "Pflegeprotokoll erstellen"
+
+#: templates/single-kppf_patient.php:316
+msgid "You are not allowed to create care documentation."
+msgstr "Du hast nicht die Berechtigung, Pflegegänge zu protokollieren."
+
+#: templates/single-kppf_patient.php:323
+msgid "Diagnoses"
+msgstr "Diagnosen"
+
+#: templates/single-kppf_patient.php:334
+msgid "Create Diagnosis"
+msgstr "Diagnose erstellen"
+
+#: templates/single-kppf_patient.php:347
+msgid "Prescriptions"
+msgstr "Verordnungen"
+
+#: templates/single-kppf_patient.php:359
+msgid "Create Prescription"
+msgstr "Verordnung erstellen"
+
+#: templates/single-kppf_patient.php:382
+msgid "You are not allowed to view diagnoses."
+msgstr "Du hast keine Berechtigung, Diagnosen einzusehen."
+
+#: templates/single-kppf_patient.php:387 templates/single-kppf_patient.php:399
+msgid "Care Protocol"
+msgstr "Pflegeprotokoll"
+
+#. Plugin Name of the plugin/theme
+msgid "Patient File"
+msgstr "Patientenakte"
+
+#. Author of the plugin/theme
+msgid "Kai Pfeiffer"
+msgstr "Kai Pfeiffer"
+
+#~ msgid "Weight"
+#~ msgstr "Gewicht"
+
+#~ msgid "Healthcare-ID"
+#~ msgstr "Healthcare-ID"
+
+#~ msgid "Prescription"
+#~ msgstr "Verordnung"
+
+#~ msgid "Add New Prescription"
+#~ msgstr "Neue Verordnung hinzufügen"
+
+#~ msgid "New Prescription"
+#~ msgstr "Neue Verordnung"
+
+#~ msgid "Edit Prescription"
+#~ msgstr "Verordnung bearbeiten"
+
+#~ msgid "View Prescription"
+#~ msgstr "Verordnung anzeigen"
+
+#~ msgid "New Care Notice"
+#~ msgstr "Neuer Eintrag für Pflegeprotokoll"
+
+#~ msgid "New Diagnosis"
+#~ msgstr "Neue Diagnose"
+
+#~ msgid "Manage prescriptions and medical care of patients ."
+#~ msgstr "Verwalten Sie Rezepte und medizinische Versorgung von Patienten."

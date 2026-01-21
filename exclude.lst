@@ -1,0 +1,13 @@
+exclude.lst
+node_modules/*
+includes/class-settings.php
+package.json
+package-lock.json
+composer.json
+composer.lock
+build/*
+src/*
+*.DS_Store
+.editorconfig
+.gitignore
+.git/*
