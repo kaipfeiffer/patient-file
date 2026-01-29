@@ -7,7 +7,7 @@ use WP_Post;
 /**
  * Plugin Name:       Patient File
  * Description:       Manage prescriptions and medical care of patients.
- * Version:           0.1.0
+ * Version:           0.1.1
  * Requires at least: 6.7
  * Requires PHP:      7.4
  * Author:            Kai Pfeiffer
@@ -28,7 +28,7 @@ class PatientFilePlugin
 	const PLUGIN_NAME 			= 'Patient File';
 	const PLUGIN_PREFIX 		= 'kppf_';
 	const PLUGIN_TEXT_DOMAIN 	= 'patient-file';
-	const PLUGIN_VERSION 		= '0.1.0';
+	const PLUGIN_VERSION 		= '0.1.1';
 	/**
 	 * Enable or disable the logger globally
 	 * 
@@ -66,14 +66,6 @@ class PatientFilePlugin
 
 
 	/**
-	 * LOG_SCAN_POST_TYPES
-	 * 
-	 * log post types scan
-	 */
-	const LOG_SCAN_POST_TYPES = 16;
-
-
-	/**
 	 * LOG_GET_POST_TYPES
 	 * 
 	 * log post types scan
@@ -104,8 +96,8 @@ class PatientFilePlugin
 			// + 2 // LOG_ADMIN_HOOKS
 			// + 4 // LOG_LOAD_DEPENDENCIES	
 			// + 8 // LOG_ACTIVATE
-			// + 16 // LOG_SCAN_POST_TYPES
-			// + 32 // LOG_GET_POST_TYPES
+			+ 16 // LOG_SCAN_POST_TYPES
+			+ 32 // LOG_GET_POST_TYPES
 			+ 128 // LOG_INIT
 		// + 256 // LOG_POST_TEMPLATE
 	;
@@ -161,7 +153,7 @@ class PatientFilePlugin
 		require plugin_dir_path(__FILE__) . 'includes' . DIRECTORY_SEPARATOR . 'class-activator.php';
 
 		static::LOG_FLAGS & static::LOG_ACTIVATE && Logger::log(array('Activating plugin'), E_USER_NOTICE);
-		Activator::activate();
+		Activator::activate(__FILE__);
 	}
 
 
@@ -203,67 +195,6 @@ class PatientFilePlugin
 
 
 	/**
-	 * scan_post_types
-	 * 
-	 * For performance reasons all custom post type definitions
-	 * were parsed on first call and stored in the settings class file.
-	 * Because theywere defined on every page request.
-	 *
-	 * @return	string
-	 * 
-	 * @since    0.1.0
-	 * @access   protected
-	 */
-	protected static function create_plugin_constants(): string
-	{
-		$new_settings_content = 'const PLUGIN_DIR_PATH	= \'' . plugin_dir_path(__FILE__) . '\';' . "\n";
-		$new_settings_content .= 'const PLUGIN_NAME	= \'' . static::PLUGIN_NAME . '\';' . "\n";
-		$new_settings_content .= 'const PLUGIN_PREFIX	= \'' . static::PLUGIN_PREFIX . '\';' . "\n";
-		$new_settings_content .= 'const PLUGIN_TEXT_DOMAIN	= \'' . static::PLUGIN_TEXT_DOMAIN . '\';' . "\n";
-		$new_settings_content .= 'const PLUGIN_URL	= \'' . plugin_dir_url(__FILE__) . '\';' . "\n";
-		$new_settings_content .= 'const PLUGIN_VERSION	= \'' . static::PLUGIN_VERSION . '\';' . "\n";
-		return $new_settings_content;
-	}
-
-
-	/**
-	 * scan_post_types
-	 * 
-	 * For performance reasons all custom post type definitions
-	 * were parsed on first call and stored in the settings class file.
-	 * Because theywere defined on every page request.
-	 *
-	 * @return	array
-	 * 
-	 * @since    0.1.0
-	 * @access   protected
-	 */
-	protected static function scan_post_types(): array
-	{
-		$cpt_list =  array();
-		$custom_post_types 	= scandir(plugin_dir_path(__FILE__) . 'includes' . DIRECTORY_SEPARATOR . 'custom-post-types');
-		static::LOG_FLAGS & static::LOG_SCAN_POST_TYPES && Logger::log('Method:' . print_r($custom_post_types, 1));
-		foreach ($custom_post_types as $file_name) {
-			if (!in_array($file_name, array('.', '..'))) {
-				$cpt_classname = __NAMESPACE__ . '\\' . str_replace('-', '_', ucwords(preg_replace('/\.php$/', '', preg_replace('/^class-/', '', $file_name)), '-'));
-				$method = array($cpt_classname, 'get_post_type');
-				static::LOG_FLAGS & static::LOG_SCAN_POST_TYPES && Logger::log('Method:' . print_r($method, 1));
-				if (is_callable($method)) {
-					$cpt_name = call_user_func($method);
-					$method = array($cpt_classname, 'get_custom_post_type_definition');
-					if (is_callable($method)) {
-						$cpt_definition = call_user_func($method);
-						$cpt_list[$cpt_name] = $cpt_definition;
-					}
-					static::LOG_FLAGS & static::LOG_SCAN_POST_TYPES && Logger::log('Classname:' . $cpt_classname);
-				}
-			}
-		}
-		return $cpt_list;
-	}
-
-
-	/**
 	 * get_post_types
 	 * 
 	 * For performance reasons all custom post type definitions
@@ -282,111 +213,16 @@ class PatientFilePlugin
 		$class_name = __NAMESPACE__ . '\\Settings';
 
 		if (class_exists($class_name)) {
-			self::load_dependencies();
 			static::LOG_FLAGS & static::LOG_GET_POST_TYPES && Logger::log('Checking Settings Version: ' . $class_name::PLUGIN_VERSION . ' < ' . static::PLUGIN_VERSION);
 			if ($class_name::PLUGIN_VERSION === static::PLUGIN_VERSION) {
 				return $class_name::POST_TYPES;
 			}
-
-			$settings_file_content = file_get_contents($settings_class_path);
-			list($header, $content)	= explode('// Start Settings-Constants', $settings_file_content);
-			list($content, $footer)	= explode('// End Settings-Constants', $content);
-
-			$new_settings_content = static::create_plugin_constants();
-
-			$new_settings_content .= "\n" . '// Custom Post Types' . "\n";
-			$cpt_list = static::_get_post_types();
-			$new_settings_content .= 'const POST_TYPES = ' . var_export($cpt_list, true) . ';';
-
-			$new_registration_file_content = $header . '// Start Settings-Constants' . "\n" . $new_settings_content . "\n" . '// End Settings-Constants' . $footer;
-			file_put_contents($settings_class_path, $new_registration_file_content);
-
-			static::LOG_FLAGS & static::LOG_GET_POST_TYPES && Logger::log('Plugin_Version:' . $class_name::PLUGIN_VERSION);
-			return $cpt_list;
 		}
+
+		static::LOG_FLAGS & static::LOG_ACTIVATE && Logger::log(array('Create new settings file'), E_USER_NOTICE);
+		self::load_dependencies();
+		Activator::update_plugin(__FILE__);
 		return array();
-	}
-
-
-	/**
-	 * get_post_types
-	 * 
-	 * For performance reasons all custom post type definitions
-	 * are present in the main file, because the custum post types
-	 * where defined on every page request.
-	 *
-	 * @return	array
-	 * 
-	 * @since    0.1.0
-	 * @access   private
-	 */
-	static function _get_post_types(): array
-	{
-		return array(
-			'kppf_patient' => array(
-				'labels'       => array(
-					'name'          => __('Patients', 'patient-file'),
-					'singular_name' => __('Patient', 'patient-file'),
-					'menu_name'     => __('Patients', 'patient-file'),
-					'add_new'       => __('Add New Patient', 'patient-file'),
-					'add_new_item'  => __('Add New Patient', 'patient-file'),
-					'new_item'      => __('New Patient', 'patient-file'),
-					'edit_item'     => __('Edit Patient', 'patient-file'),
-					'view_item'     => __('View Patient', 'patient-file'),
-					'all_items'     => __('All Patients', 'patient-file'),
-				),
-				'public'       => true,
-				'has_archive'  => true,
-				'supports'     => array('thumbnail', 'custom-fields', 'author'),
-				'show_in_rest' => true,
-				'capabilities' => array(),
-				'capability_type' => array('kppf_patient', 'kppf_patients'),
-				'map_meta_cap'    => true,
-			),
-			// 'kppf_prescription' => array(
-			// 	'labels'       => array(
-			// 		'name'          => __('Prescriptions', 'patient-file'),
-			// 		'singular_name' => __('Prescription', 'patient-file'),
-			// 		'menu_name'     => __('Prescriptions', 'patient-file'),
-			// 		'add_new'       => __('Add New Prescription', 'patient-file'),
-			// 		'add_new_item'  => __('Add New Prescription', 'patient-file'),
-			// 		'new_item'      => __('New Prescription', 'patient-file'),
-			// 		'edit_item'     => __('Edit Prescription', 'patient-file'),
-			// 		'view_item'     => __('View Prescription', 'patient-file'),
-			// 		'all_items'     => __('Prescriptions', 'patient-file'),
-			// 	),
-			// 	'public'       => true,
-			// 	'has_archive'  => true,
-			// 	'supports'     => array('thumbnail', 'custom-fields', 'author'),
-			// 	'show_in_rest' => true,
-			// 	'show_in_menu' => 'edit.php?post_type=kppf_patient',
-			// 	'capabilities' => array(),
-			// 	'capability_type' => array('kppf_prescription', 'kppf_prescriptions'),
-			// 	'map_meta_cap'    => true,
-			// ),
-			'kppf_healthcare' => array(
-				'labels'       => array(
-					'name'          => __('Healthcare', 'patient-file'),
-					'singular_name' => __('Healthcare', 'patient-file'),
-					'menu_name'     => __('Healthcare', 'patient-file'),
-					'add_new'       => __('Add New Healthcare', 'patient-file'),
-					'add_new_item'  => __('Add New Healthcare', 'patient-file'),
-					'new_item'      => __('New Healthcare', 'patient-file'),
-					'edit_item'     => __('Edit Healthcare', 'patient-file'),
-					'view_item'     => __('View Healthcare', 'patient-file'),
-					'all_items'     => __('Healthcare', 'patient-file'),
-				),
-				'public'       => true,
-				'has_archive'  => true,
-				'hierarchical' => true,
-				'supports'     => array('thumbnail', 'custom-fields', 'author'),
-				'show_in_rest' => true,
-				'show_in_menu' => 'edit.php?post_type=kppf_patient',
-				'capabilities' => array(),
-				'capability_type' => array('kppf_healthcare', 'kppf_healthcares'),
-				'map_meta_cap'    => true,
-			),
-		);
 	}
 
 
@@ -455,7 +291,7 @@ class PatientFilePlugin
 			Logger::set_logger(true);
 
 			static::LOG_FLAGS & static::LOG_LOAD_DEPENDENCIES && Logger::log(array('Initializing Autoloader'));
-			Autoloader::run();
+			Autoloader::run(plugin_dir_path(__FILE__));
 
 			self::$is_loaded	= true;
 		}

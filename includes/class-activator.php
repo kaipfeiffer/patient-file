@@ -18,12 +18,62 @@ if (! defined('ABSPATH')) {
  */
 class Activator
 {
+	/**
+	 * LOG_ACTIVATE_MODELS
+	 * 
+	 * log model activation
+	 */
 	const LOG_ACTIVATE_MODELS = 1;
 
+
+	/**
+	 * LOG_SCAN_POST_TYPES
+	 * 
+	 * log post types scan
+	 */
+	const LOG_SCAN_POST_TYPES = 2;
+
+
+	/**
+	 * LOG_GET_POST_TYPES
+	 * 
+	 * log post types scan
+	 */
+	const LOG_GET_POST_TYPES = 4;
+
+
+	/**
+	 * LOG_FLAGS
+	 * 
+	 * set logging flags
+	 */
 	const LOG_FLAGS = 0
 			| 1 // LOG_ACTIVATE_MODELS
+			| 2 // LOG_SCAN_POST_TYPES
+			| 4 // LOG_GET_POST_TYPES
 	;
 
+
+	/**
+	 * $plugin_info
+	 * 
+	 * holds plugin information
+	 * 
+	 * @var	array
+	 */
+	static $plugin_info = null;
+
+
+	/**
+	 * get_roles
+	 * 
+	 * define roles and capabilities
+	 *
+	 * @return	array
+	 * 
+	 * @since    0.1.0
+	 * @access   protected
+	 */
 	static protected function get_roles()
 	{
 		return array(
@@ -142,6 +192,7 @@ class Activator
 		);
 	}
 
+
 	/**
 	 * activate
 	 *
@@ -151,7 +202,7 @@ class Activator
 	 * @since   0.1.0 
 	 * @static
 	 */
-	public static function activate()
+	public static function activate($plugin_file)
 	{
 		$roles 		= self::get_roles();
 		foreach ($roles as $role_key => $role_data) {
@@ -172,15 +223,179 @@ class Activator
 			$method	= array(__NAMESPACE__ . '\\' . $model, 'db_delta');
 
 			static::LOG_FLAGS & static::LOG_ACTIVATE_MODELS && Logger::log(array('Activating model: ' . $model));
-			static::LOG_FLAGS & static::LOG_ACTIVATE_MODELS && Logger::log(array('Callable: ' . (is_callable($method) ? 'yes' : 'no')));	
+			static::LOG_FLAGS & static::LOG_ACTIVATE_MODELS && Logger::log(array('Callable: ' . (is_callable($method) ? 'yes' : 'no')));
 			if (is_callable($method)) {
 				call_user_func($method);
 			}
 		}
+
+		static::update_plugin($plugin_file);
 	}
 
+
 	/**
-	 * activate
+	 * create_plugin_constant
+	 * 
+	 * define plugin constants for settings file
+	 *
+	 * @return	string
+	 * 
+	 * @since    0.1.1
+	 * @access   protected
+	 */
+	protected static function create_plugin_constants($plugin_file): string
+	{
+		$new_settings_content = 'const PLUGIN_DIR_PATH	= \'' . plugin_dir_path($plugin_file) . '\';' . "\n";
+		$new_settings_content .= 'const PLUGIN_NAME	= \'' . static::$plugin_info['Name'] . '\';' . "\n";
+		$new_settings_content .= 'const PLUGIN_PREFIX	= \'' . static::$plugin_info['prefix'] . '\';' . "\n";
+		$new_settings_content .= 'const PLUGIN_TEXT_DOMAIN	= \'' . static::$plugin_info['TextDomain'] . '\';' . "\n";
+		$new_settings_content .= 'const PLUGIN_URL	= \'' . plugin_dir_url($plugin_file) . '\';' . "\n";
+		$new_settings_content .= 'const PLUGIN_VERSION	= \'' . static::$plugin_info['Version'] . '\';' . "\n";
+		return $new_settings_content;
+	}
+
+
+	/**
+	 * create_settings_file
+	 * 
+	 * creates the settings file width all relevant plugin information
+	 * it lists
+	 * 
+	 * - custom-post-types
+	 * 
+	 * @return	void
+	 * 
+	 * @since    0.1.1
+	 * @access   protected
+	 */
+	protected static function create_settings_file($plugin_file)
+	{
+		$settings_class_path = plugin_dir_path(__FILE__) . DIRECTORY_SEPARATOR . 'class-settings.php';
+
+
+		$settings_file_content = file_get_contents($settings_class_path);
+		list($header, $content)	= explode('// Start Settings-Constants', $settings_file_content);
+		list($content, $footer)	= explode('// End Settings-Constants', $content);
+
+		$new_settings_content = static::create_plugin_constants($plugin_file);
+
+		$new_settings_content .= "\n" . '// Custom Post Types' . "\n";
+		// $cpt_list = static::_get_post_types();
+		$cpt_list = static::scan_post_types();
+		$new_settings_content .= 'const POST_TYPES = ' . var_export($cpt_list, true) . ';';
+
+		$new_registration_file_content = $header . '// Start Settings-Constants' . "\n" . $new_settings_content . "\n" . '// End Settings-Constants' . $footer;
+		file_put_contents($settings_class_path, $new_registration_file_content);
+
+		static::LOG_FLAGS & static::LOG_GET_POST_TYPES && Logger::log('Plugin_Version:' . static::$plugin_info['version']);
+
+		header('refresh:0');
+	}
+
+
+	/**
+	 * scan_post_types
+	 * 
+	 * For performance reasons all custom post type definitions
+	 * were parsed on first call and stored in the settings class file.
+	 * Because theywere defined on every page request.
+	 *
+	 * @return	array
+	 * 
+	 * @since    0.1.1
+	 * @access   protected
+	 */
+	protected static function scan_post_types(): array
+	{
+		$cpt_list =  array();
+		$custom_post_types 	= scandir(plugin_dir_path(__FILE__) . 'custom-post-types');
+		static::LOG_FLAGS & static::LOG_SCAN_POST_TYPES && Logger::log('Method:' . print_r($custom_post_types, 1));
+		foreach ($custom_post_types as $file_name) {
+			if (!in_array($file_name, array('.', '..'))) {
+				$cpt_classname = __NAMESPACE__ . '\\' . str_replace('-', '_', ucwords(preg_replace('/\.php$/', '', preg_replace('/^class-/', '', $file_name)), '-'));
+				$method = array($cpt_classname, 'get_post_type');
+				static::LOG_FLAGS & static::LOG_SCAN_POST_TYPES && Logger::log('Method:' . print_r($method, 1));
+				if (is_callable($method)) {
+					$cpt_name = call_user_func($method);
+					static::LOG_FLAGS & static::LOG_SCAN_POST_TYPES && Logger::log('Posttype:' . print_r($cpt_name, 1));
+					$method = array($cpt_classname, 'get_custom_post_type_definition');
+					if (is_callable($method)) {
+						$cpt_definition = call_user_func($method);
+						$cpt_list[$cpt_name] = $cpt_definition;
+					}
+					static::LOG_FLAGS & static::LOG_SCAN_POST_TYPES && Logger::log('Classname:' . $cpt_classname);
+				}
+			}
+		}
+		return $cpt_list;
+	}
+
+
+	/**
+	 * update_plugin
+	 * 
+	 * checks for the recently installed version and applies
+	 * all new changes.
+	 * 
+	 * @param	class
+	 * @return	void
+	 * 
+	 * @since	0.1.1
+	 * @access	protected
+	 */
+	public static function update_plugin($plugin_file)
+	{
+		preg_match_all('/[A-Z]/', __NAMESPACE__, $matches);
+		static::$plugin_info = get_plugin_data($plugin_file);
+		static::$plugin_info['prefix']	= strtolower(implode('', $matches[0]));
+
+		error_log(__CLASS__ . ' # Plugin Version: ' . print_r($matches, 1));
+		error_log(__CLASS__ . ' # Plugin Version: ' . print_r(static::$plugin_info, 1));
+		$version	= get_option(static::$plugin_info['prefix'] . '_version', '0.1.0');
+
+		if ($version < static::$plugin_info['Version']) {
+
+			switch ($version) {
+				case '0.1.0':
+
+					$term_list = get_terms(
+						array(
+							'name'				=> 'Produkteigenschaften',
+							'taxonomy'			=> 'product_cat',
+							'category_nicename'	=> 'productprops',
+							'parent'			=> 0,
+							'hide_empty'		=> false,
+						)
+					);
+					if ($term_list && !($term_list instanceof \WP_Error)) {
+						error_log(__CLASS__ . ' # ' . json_encode($term_list));
+						$product_term = array_shift($term_list);
+						error_log(__CLASS__ . ' # ' . json_encode($product_term));
+						$product_props = $product_term->term_id;
+					}
+
+					// Falls die Kategorie 'Produkteigenschaften' noch nicht existiert
+					if (!$product_props) {
+						error_log(__CLASS__ . ' # EXISTS NOT');
+						$product_props = wp_insert_category(array(
+							'taxonomy'             => 'product_cat',
+							'cat_name'             => 'Produkteigenschaften',
+							'category_nicename'    => 'productprops',
+							'category_parent'      => 0,
+						));
+					}
+					// future updates go here
+					break;
+			}
+			update_option(static::$plugin_info['prefix'] . '_version', static::$plugin_info['Version'], false);
+		}
+
+		static::create_settings_file($plugin_file);
+	}
+
+
+	/**
+	 * deactivate
 	 *
 	 * wordpress activation hook
 	 *
@@ -191,7 +406,7 @@ class Activator
 	public static function deactivate()
 	{
 		$roles 		= self::get_roles();
-		
+
 		foreach ($roles as $role_key => $role_data) {
 			remove_role($role_key);
 		}
