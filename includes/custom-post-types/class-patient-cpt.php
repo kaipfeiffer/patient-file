@@ -17,14 +17,14 @@ class Patient_Cpt extends CPT_Abstract
 	 * 
 	 * @const string
 	 */
-	const NONCE = 'kppf_patient_nonce';
+	const NONCE = Settings::PLUGIN_PREFIX . 'patient_nonce';
 
 	const CLASSNAME	= __CLASS__;
 
 	const LOG_FLAGS = 0
-			// | 1 // LOG_POST_TYPE_TEMPLATE
-			// | 2 // LOG_WP_INSERT_POST_DATA
-			// | 4 // LOG_WP_AFTER_INSERT_NEW_POST
+		// | 1 // LOG_POST_TYPE_TEMPLATE
+		// | 2 // LOG_WP_INSERT_POST_DATA
+		// | 4 // LOG_WP_AFTER_INSERT_NEW_POST
 	;
 
 	/**
@@ -32,14 +32,14 @@ class Patient_Cpt extends CPT_Abstract
 	 *
 	 * @var string
 	 */
-	protected static $object_type = 'kppf_patient';
+	protected static $object_type = Settings::PLUGIN_PREFIX . 'patient';
 
 	/**
 	 * Post type.
 	 *
 	 * @var string
 	 */
-	protected static $post_type = 'kppf_patient';
+	protected static $post_type = Settings::PLUGIN_PREFIX . 'patient';
 
 
 	/**
@@ -48,19 +48,19 @@ class Patient_Cpt extends CPT_Abstract
 	 * @var array
 	 */
 	protected static $data = array(
-		'kppf_name'					=> null,
-		'kppf_age'					=> null,
-		'kppf_sex'					=> null,
-		'kppf_finding_date'			=> null,
-		'kppf_finding_place'		=> null,
-		'kppf_finder_name'			=> null,
-		'kppf_finder_address'		=> null,
-		'kppf_discharge_date'		=> null,
-		'kppf_discharge_place'		=> null,
-		'kppf_recipient'			=> null,
-		'kppf_recipient_address'	=> null,
-		'kppf_discharge_condition'	=> null,
-		'kppf_qr_code_url'			=> null,
+		Settings::PLUGIN_PREFIX . 'name'					=> null,
+		Settings::PLUGIN_PREFIX . 'age'					=> null,
+		Settings::PLUGIN_PREFIX . 'sex'					=> null,
+		Settings::PLUGIN_PREFIX . 'finding_date'			=> null,
+		Settings::PLUGIN_PREFIX . 'finding_place'		=> null,
+		Settings::PLUGIN_PREFIX . 'finder_name'			=> null,
+		Settings::PLUGIN_PREFIX . 'finder_address'		=> null,
+		Settings::PLUGIN_PREFIX . 'discharge_date'		=> null,
+		Settings::PLUGIN_PREFIX . 'discharge_place'		=> null,
+		Settings::PLUGIN_PREFIX . 'recipient'			=> null,
+		Settings::PLUGIN_PREFIX . 'recipient_address'	=> null,
+		Settings::PLUGIN_PREFIX . 'discharge_condition'	=> null,
+		Settings::PLUGIN_PREFIX . 'qr_code_url'			=> null,
 	);
 
 
@@ -80,27 +80,27 @@ class Patient_Cpt extends CPT_Abstract
 	 * @since    0.1.0
 	 */
 	public static function get_custom_post_type_definition()
-	{	
+	{
 		return array(
-				'labels'       => array(
-					'name'          => __('Patients', 'patient-file'),
-					'singular_name' => __('Patient', 'patient-file'),
-					'menu_name'     => __('Patients', 'patient-file'),
-					'add_new'       => __('Add New Patient', 'patient-file'),
-					'add_new_item'  => __('Add New Patient', 'patient-file'),
-					'new_item'      => __('New Patient', 'patient-file'),
-					'edit_item'     => __('Edit Patient', 'patient-file'),
-					'view_item'     => __('View Patient', 'patient-file'),
-					'all_items'     => __('All Patients', 'patient-file'),
-				),
-				'public'       => true,
-				'has_archive'  => true,
-				'supports'     => array('thumbnail', 'custom-fields', 'author'),
-				'show_in_rest' => true,
-				'capabilities' => array(),
-				'capability_type' => array('kppf_patient', 'kppf_patients'),
-				'map_meta_cap'    => true,
-			);
+			'labels'       => array(
+				'name'          => __('Patients', 'patient-file'),
+				'singular_name' => __('Patient', 'patient-file'),
+				'menu_name'     => __('Patients', 'patient-file'),
+				'add_new'       => __('Add New Patient', 'patient-file'),
+				'add_new_item'  => __('Add New Patient', 'patient-file'),
+				'new_item'      => __('New Patient', 'patient-file'),
+				'edit_item'     => __('Edit Patient', 'patient-file'),
+				'view_item'     => __('View Patient', 'patient-file'),
+				'all_items'     => __('All Patients', 'patient-file'),
+			),
+			'public'       => true,
+			'has_archive'  => true,
+			'supports'     => array('thumbnail', 'custom-fields', 'author'),
+			'show_in_rest' => true,
+			'capabilities' => array(),
+			'capability_type' => array(Settings::PLUGIN_PREFIX . 'patient', Settings::PLUGIN_PREFIX . 'patients'),
+			'map_meta_cap'    => true,
+		);
 	}
 
 
@@ -112,7 +112,7 @@ class Patient_Cpt extends CPT_Abstract
 	public static function add_meta_boxes()
 	{
 		add_meta_box(
-			'_kppf_patient_properties',
+			'_' . Settings::PLUGIN_PREFIX . 'patient_properties',
 			__('Patient data', 'patient-file'),
 			array(__CLASS__, 'create_view'),
 			self::$post_type,
@@ -120,7 +120,7 @@ class Patient_Cpt extends CPT_Abstract
 			'high'
 		);
 		add_meta_box(
-			'_kppf_finding_properties',
+			'_' . Settings::PLUGIN_PREFIX . 'finding_properties',
 			__('Finding informationen', 'patient-file'),
 			array(__CLASS__, 'create_finding_view'),
 			self::$post_type,
@@ -129,7 +129,7 @@ class Patient_Cpt extends CPT_Abstract
 		);
 
 		add_meta_box(
-			'_kppf_discharge_properties',
+			'_' . Settings::PLUGIN_PREFIX . 'discharge_properties',
 			__('Discharge information', 'patient-file'),
 			array(__CLASS__, 'create_discharge_view'),
 			self::$post_type,
@@ -179,9 +179,9 @@ class Patient_Cpt extends CPT_Abstract
 	 */
 	protected static function create_post_title(string $post_title, array $postarr): string
 	{
-		$title = $postarr['kppf_name'] ?? '';
-		if ($postarr['kppf_finding_place'] ?? '') {
-			$title .= sprintf(' (%s)', $postarr['kppf_finding_place'] ?? '');
+		$title = $postarr[Settings::PLUGIN_PREFIX . 'name'] ?? '';
+		if ($postarr[Settings::PLUGIN_PREFIX . 'finding_place'] ?? '') {
+			$title .= sprintf(' (%s)', $postarr[Settings::PLUGIN_PREFIX . 'finding_place'] ?? '');
 		}
 		return $title ?? $post_title;
 	}
@@ -211,9 +211,18 @@ class Patient_Cpt extends CPT_Abstract
 	{
 		$labels	= self::get_labels();
 		$result = array(
-			'kppf_name'					=> array('type' => 'input', 'label' => $labels['kppf_name']),
-			'kppf_age'					=> array('type' => 'number', 'label' => $labels['kppf_age']),
-			'kppf_sex'					=> array('type' => 'input', 'label' => $labels['kppf_sex']),
+			Settings::PLUGIN_PREFIX . 'name' => array(
+				'type' => 'input',
+				'label' => $labels[Settings::PLUGIN_PREFIX . 'name']
+			),
+			Settings::PLUGIN_PREFIX . 'age'	=> array(
+				'type' => 'number',
+				'label' => $labels[Settings::PLUGIN_PREFIX . 'age']
+			),
+			Settings::PLUGIN_PREFIX . 'sex'	=> array(
+				'type' => 'input',
+				'label' => $labels[Settings::PLUGIN_PREFIX . 'sex']
+			),
 		);
 
 		return $result;
@@ -229,10 +238,22 @@ class Patient_Cpt extends CPT_Abstract
 	{
 		$labels	= self::get_labels();
 		$result = array(
-			'kppf_finding_date'			=> array('type' => 'date-input', 'label' => $labels['kppf_finding_date']),
-			'kppf_finding_place'		=> array('type' => 'input', 'label' => $labels['kppf_finding_place']),
-			'kppf_finder_name'			=> array('type' => 'input', 'label' => $labels['kppf_finder_name']),
-			'kppf_finder_address'		=> array('type' => 'input', 'label' => $labels['kppf_finder_address']),
+			Settings::PLUGIN_PREFIX . 'finding_date'		=> array(
+				'type' => 'date-input',
+				'label' => $labels[Settings::PLUGIN_PREFIX . 'finding_date']
+			),
+			Settings::PLUGIN_PREFIX . 'finding_place'		=> array(
+				'type' => 'input',
+				'label' => $labels[Settings::PLUGIN_PREFIX . 'finding_place']
+			),
+			Settings::PLUGIN_PREFIX . 'finder_name'			=> array(
+				'type' => 'input',
+				'label' => $labels[Settings::PLUGIN_PREFIX . 'finder_name']
+			),
+			Settings::PLUGIN_PREFIX . 'finder_address'		=> array(
+				'type' => 'input',
+				'label' => $labels[Settings::PLUGIN_PREFIX . 'finder_address']
+			),
 		);
 
 		return $result;
@@ -248,11 +269,26 @@ class Patient_Cpt extends CPT_Abstract
 	{
 		$labels	= self::get_labels();
 		$result = array(
-			'kppf_discharge_date'		=> array('type' => 'date-input', 'label' => $labels['kppf_discharge_date']),
-			'kppf_discharge_place'		=> array('type' => 'input', 'label' => $labels['kppf_discharge_place']),
-			'kppf_recipient'			=> array('type' => 'input', 'label' => $labels['kppf_recipient']),
-			'kppf_recipient_address'	=> array('type' => 'input', 'label' => $labels['kppf_recipient_address']),
-			'kppf_discharge_condition'	=> array('type' => 'input', 'label' => $labels['kppf_discharge_condition']),
+			Settings::PLUGIN_PREFIX . 'discharge_date'		=> array(
+				'type' => 'date-input',
+				'label' => $labels[Settings::PLUGIN_PREFIX . 'discharge_date']
+			),
+			Settings::PLUGIN_PREFIX . 'discharge_place'		=> array(
+				'type' => 'input',
+				'label' => $labels[Settings::PLUGIN_PREFIX . 'discharge_place']
+			),
+			Settings::PLUGIN_PREFIX . 'recipient'			=> array(
+				'type' => 'input',
+				'label' => $labels[Settings::PLUGIN_PREFIX . 'recipient']
+			),
+			Settings::PLUGIN_PREFIX . 'recipient_address'	=> array(
+				'type' => 'input',
+				'label' => $labels[Settings::PLUGIN_PREFIX . 'recipient_address']
+			),
+			Settings::PLUGIN_PREFIX . 'discharge_condition'	=> array(
+				'type' => 'input',
+				'label' => $labels[Settings::PLUGIN_PREFIX . 'discharge_condition']
+			),
 		);
 
 		return $result;
@@ -267,18 +303,18 @@ class Patient_Cpt extends CPT_Abstract
 	public static function get_labels()
 	{
 		return array(
-			'kppf_name'					=> __('Name', 'patient-file'),
-			'kppf_age'					=> __('Age', 'patient-file'),
-			'kppf_sex'					=> __('Sex', 'patient-file'),
-			'kppf_finding_date'			=> __('Finding date', 'patient-file'),
-			'kppf_finding_place'		=> __('Finding place', 'patient-file'),
-			'kppf_finder_name'			=> __('Finder', 'patient-file'),
-			'kppf_finder_address'		=> __('Address(Finder)', 'patient-file'),
-			'kppf_discharge_date'		=> __('Discharge date', 'patient-file'),
-			'kppf_discharge_place'		=> __('Discharge place', 'patient-file'),
-			'kppf_recipient'			=> __('Recipient', 'patient-file'),
-			'kppf_recipient_address'	=> __('Address(Recipient)', 'patient-file'),
-			'kppf_discharge_condition'	=> __('Discharge condition', 'patient-file'),
+			Settings::PLUGIN_PREFIX . 'name'					=> __('Name', 'patient-file'),
+			Settings::PLUGIN_PREFIX . 'age'					=> __('Age', 'patient-file'),
+			Settings::PLUGIN_PREFIX . 'sex'					=> __('Sex', 'patient-file'),
+			Settings::PLUGIN_PREFIX . 'finding_date'			=> __('Finding date', 'patient-file'),
+			Settings::PLUGIN_PREFIX . 'finding_place'		=> __('Finding place', 'patient-file'),
+			Settings::PLUGIN_PREFIX . 'finder_name'			=> __('Finder', 'patient-file'),
+			Settings::PLUGIN_PREFIX . 'finder_address'		=> __('Address(Finder)', 'patient-file'),
+			Settings::PLUGIN_PREFIX . 'discharge_date'		=> __('Discharge date', 'patient-file'),
+			Settings::PLUGIN_PREFIX . 'discharge_place'		=> __('Discharge place', 'patient-file'),
+			Settings::PLUGIN_PREFIX . 'recipient'			=> __('Recipient', 'patient-file'),
+			Settings::PLUGIN_PREFIX . 'recipient_address'	=> __('Address(Recipient)', 'patient-file'),
+			Settings::PLUGIN_PREFIX . 'discharge_condition'	=> __('Discharge condition', 'patient-file'),
 		);
 	}
 
@@ -297,7 +333,7 @@ class Patient_Cpt extends CPT_Abstract
 	public static function wp_after_insert_new_post(int $post_id, \WP_Post $post, bool $update)
 	{
 		static::LOG_FLAGS & static::LOG_LOG_WP_AFTER_INSERT_NEW_POST && Logger::log(array(
-			'Inserting QR-Code for post ID: ' . print_r($post->ID,1),
+			'Inserting QR-Code for post ID: ' . print_r($post->ID, 1),
 			// 'Post-Data: ' . print_r($post,1),
 		));
 		if ($post->post_type === static::$post_type) {

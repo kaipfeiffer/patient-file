@@ -31,12 +31,12 @@ class Autoloader
 	const LOG_FILE_NOT_FOUND = 32;
 
 	const LOG_FLAGS = 0
-			// | 1 // LOG_AUTOLOAD
-			// | 2 // LOG_GET_CLASSES_MAP
-			// | 4 // LOG_GET_FILE_NAME
-			// | 8 // LOG_LOAD_CLASS
-			// | 16 // LOG_RUN
-			// | 32 // LOG_FILE_NOT_FOUND
+			| 1 // LOG_AUTOLOAD
+			| 2 // LOG_GET_CLASSES_MAP
+			| 4 // LOG_GET_FILE_NAME
+			| 8 // LOG_LOAD_CLASS
+			| 16 // LOG_RUN
+			| 32 // LOG_FILE_NOT_FOUND
 	;
 
 	/**
@@ -384,7 +384,7 @@ class Autoloader
 		static::LOG_FLAGS & static::LOG_AUTOLOAD && Logger::log(array('ClassName: ' . $class_name, 'Class: ' . $class, 'Relative_Class_Name: ' . $relative_class_name, 'Name_space: ' . self::$default_namespace));
 
 		if (!class_exists($class_name)) {
-			static::LOG_FLAGS & static::LOG_AUTOLOAD  && Logger::log(array('Load Class: ' . $class_name));
+			static::LOG_FLAGS & static::LOG_AUTOLOAD  && Logger::log(array('Load Class: ' . $class_name, 'PLUGIN_PREFIX: ' . Settings::PLUGIN_PREFIX));
 			self::load_class($relative_class_name);
 		}
 	}

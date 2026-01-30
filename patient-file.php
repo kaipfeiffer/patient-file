@@ -112,6 +112,9 @@ class PatientFilePlugin
 	static private $is_loaded = false;
 
 
+	static $update_running = false;
+
+
 	/**
 	 * __callStatic
 	 * 
@@ -148,11 +151,11 @@ class PatientFilePlugin
 	 */
 	static function activate()
 	{
-		self::load_dependencies();
+		// self::load_dependencies();
 
 		require plugin_dir_path(__FILE__) . 'includes' . DIRECTORY_SEPARATOR . 'class-activator.php';
 
-		static::LOG_FLAGS & static::LOG_ACTIVATE && Logger::log(array('Activating plugin'), E_USER_NOTICE);
+		// static::LOG_FLAGS & static::LOG_ACTIVATE && Logger::log(array('Activating plugin'), E_USER_NOTICE);
 		Activator::activate(__FILE__);
 	}
 
@@ -218,11 +221,13 @@ class PatientFilePlugin
 			if ($class_name::PLUGIN_VERSION === static::PLUGIN_VERSION) {
 				return $class_name::POST_TYPES;
 			}
+			static::LOG_FLAGS & static::LOG_ACTIVATE && Logger::log(array('Create new settings file'), E_USER_NOTICE);
+			if (!static::$update_running) {
+				static::$update_running = true;
+				self::load_dependencies();
+				Activator::update_plugin(__FILE__);
+			}
 		}
-
-		static::LOG_FLAGS & static::LOG_ACTIVATE && Logger::log(array('Create new settings file'), E_USER_NOTICE);
-		self::load_dependencies();
-		Activator::update_plugin(__FILE__);
 		return array();
 	}
 
@@ -585,22 +590,18 @@ class PatientFilePlugin
 		 * The Settings-Class
 		 */
 		$settings_class_file = plugin_dir_path(__FILE__) . 'includes' . DIRECTORY_SEPARATOR . 'class-settings.php';
-		if (!is_file($settings_class_file)) {
-			$settings_defaults_file = plugin_dir_path(__FILE__) . 'includes' . DIRECTORY_SEPARATOR . 'class-default-settings.php';
-			if (is_file($settings_defaults_file)) {
-				copy($settings_defaults_file, $settings_class_file);
+		if (is_file($settings_class_file)) {
+			require plugin_dir_path(__FILE__) . 'includes' . DIRECTORY_SEPARATOR . 'class-settings.php';
+
+			if (self::LOG_FLAGS >= static::LOG_GET_POST_TYPES) {
+				self::load_dependencies();
 			}
-		}
-		require plugin_dir_path(__FILE__) . 'includes' . DIRECTORY_SEPARATOR . 'class-settings.php';
 
-		if (self::LOG_FLAGS >= static::LOG_GET_POST_TYPES) {
-			self::load_dependencies();
-		}
+			self::public_hooks();
 
-		self::public_hooks();
-
-		if (is_admin()) {
-			self::admin_hooks();
+			if (is_admin()) {
+				self::admin_hooks();
+			}
 		}
 	}
 }

@@ -23,7 +23,7 @@ class Settings
 // Start Settings-Constants
 const PLUGIN_DIR_PATH	= '/var/www/html/wp-content/plugins/patient-file/';
 const PLUGIN_NAME	= 'Patientenakte';
-const PLUGIN_PREFIX	= 'kppf';
+const PLUGIN_PREFIX	= 'kppf_';
 const PLUGIN_TEXT_DOMAIN	= 'patient-file';
 const PLUGIN_URL	= 'http://localhost:8080/wp-content/plugins/patient-file/';
 const PLUGIN_VERSION	= '0.1.1';

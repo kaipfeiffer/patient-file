@@ -17,7 +17,7 @@ class Healthcare_Cpt extends CPT_Abstract
 	 * 
 	 * @const string
 	 */
-	const NONCE = 'kppf_healthcare_nonce';
+	const NONCE = Settings::PLUGIN_PREFIX . 'healthcare_nonce';
 
 	const CLASSNAME	= __CLASS__;
 
@@ -26,14 +26,14 @@ class Healthcare_Cpt extends CPT_Abstract
 	 *
 	 * @var string
 	 */
-	protected static $object_type = 'kppf_healthcare';
+	protected static $object_type = Settings::PLUGIN_PREFIX . 'healthcare';
 
 	/**
 	 * Post type.
 	 *
 	 * @var string
 	 */
-	protected static $post_type = 'kppf_healthcare';
+	protected static $post_type = Settings::PLUGIN_PREFIX . 'healthcare';
 
 
 	/**
@@ -42,10 +42,10 @@ class Healthcare_Cpt extends CPT_Abstract
 	 * @var array
 	 */
 	protected static $data = array(
-		'kppf_name'					=> null,
-		'kppf_type'					=> null,
-		'kppf_description'			=> null,
-		'kppf_url'					=> null,
+		Settings::PLUGIN_PREFIX . 'name'		=> null,
+		Settings::PLUGIN_PREFIX . 'type'		=> null,
+		Settings::PLUGIN_PREFIX . 'description'	=> null,
+		Settings::PLUGIN_PREFIX . 'url'			=> null,
 	);
 
 
@@ -75,7 +75,10 @@ class Healthcare_Cpt extends CPT_Abstract
 			'show_in_rest' => true,
 			'show_in_menu' => 'edit.php?post_type=kppf_patient',
 			'capabilities' => array(),
-			'capability_type' => array('kppf_healthcare', 'kppf_healthcares'),
+			'capability_type' => array(
+				Settings::PLUGIN_PREFIX . 'healthcare',
+				Settings::PLUGIN_PREFIX . 'healthcares'
+			),
 			'map_meta_cap'    => true,
 		);
 	}
@@ -108,9 +111,9 @@ class Healthcare_Cpt extends CPT_Abstract
 	 */
 	protected static function create_post_title(string $post_title, array $postarr): string
 	{
-		$title = $postarr['kppf_name'] ?? '';
-		if ($postarr['kppf_type'] ?? '') {
-			$title .= sprintf(' (%s)', $postarr['kppf_type'] ?? '');
+		$title = $postarr[Settings::PLUGIN_PREFIX . 'name'] ?? '';
+		if ($postarr[Settings::PLUGIN_PREFIX . 'type'] ?? '') {
+			$title .= sprintf(' (%s)', $postarr[Settings::PLUGIN_PREFIX . 'type'] ?? '');
 		}
 		return $title ?? $post_title;
 	}
@@ -140,10 +143,22 @@ class Healthcare_Cpt extends CPT_Abstract
 	{
 		$labels	= self::get_labels();
 		$result = array(
-			'kppf_name'					=> array('type' => 'input', 'label' => $labels['kppf_name']),
-			'kppf_type'					=> array('type' => 'input', 'label' => $labels['kppf_type']),
-			'kppf_description'			=> array('type' => 'textarea', 'label' => $labels['kppf_description']),
-			'kppf_url'					=> array('type' => 'input', 'label' => $labels['kppf_url']),
+			Settings::PLUGIN_PREFIX . 'name'		=> array(
+				'type' => 'input',
+				'label' => $labels[Settings::PLUGIN_PREFIX . 'name']
+			),
+			Settings::PLUGIN_PREFIX . 'type'		=> array(
+				'type' => 'input',
+				'label' => $labels[Settings::PLUGIN_PREFIX . 'type']
+			),
+			Settings::PLUGIN_PREFIX . 'description'	=> array(
+				'type' => 'textarea',
+				'label' => $labels[Settings::PLUGIN_PREFIX . 'description']
+			),
+			Settings::PLUGIN_PREFIX . 'url'			=> array(
+				'type' => 'input',
+				'label' => $labels[Settings::PLUGIN_PREFIX . 'url']
+			),
 		);
 
 		return $result;
@@ -158,10 +173,10 @@ class Healthcare_Cpt extends CPT_Abstract
 	public static function get_labels()
 	{
 		return array(
-			'kppf_name'					=> __('Name', 'patient-file'),
-			'kppf_type'					=> __('Type', 'patient-file'),
-			'kppf_description'			=> __('Description', 'patient-file'),
-			'kppf_url'					=> __('URL', 'patient-file'),
+			Settings::PLUGIN_PREFIX . 'name'		=> __('Name', 'patient-file'),
+			Settings::PLUGIN_PREFIX . 'type'		=> __('Type', 'patient-file'),
+			Settings::PLUGIN_PREFIX . 'description'	=> __('Description', 'patient-file'),
+			Settings::PLUGIN_PREFIX . 'url'			=> __('URL', 'patient-file'),
 		);
 	}
 }
