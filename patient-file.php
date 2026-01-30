@@ -93,7 +93,7 @@ class PatientFilePlugin
 	 */
 	const LOG_FLAGS = 0
 			// + 1 // LOG_CALL_STATIC
-			// + 2 // LOG_ADMIN_HOOKS
+			+ 2 // LOG_ADMIN_HOOKS
 			// + 4 // LOG_LOAD_DEPENDENCIES	
 			// + 8 // LOG_ACTIVATE
 			+ 16 // LOG_SCAN_POST_TYPES
@@ -166,13 +166,14 @@ class PatientFilePlugin
 	protected static function admin_hooks()
 	{
 		$post_types = self::get_post_types();
+		static::LOG_FLAGS & static::LOG_ADMIN_HOOKS && Logger::log(array('Admin Hooks for Post Types', print_r(array_keys($post_types), 1)), E_USER_NOTICE);
 		foreach ($post_types as $post_type => $args) {
 			$plain_post_type = str_replace(Settings::PLUGIN_PREFIX, '', str_replace(Settings::PLUGIN_PREFIX, '', $post_type));
 			$classname = str_replace('_', '', ucwords($plain_post_type, '_')) . '_Cpt';
 			$file_path = Settings::PLUGIN_DIR_PATH . 'includes' . DIRECTORY_SEPARATOR . 'custom-post-types' . DIRECTORY_SEPARATOR . 'class-' . str_replace('_', '-', $plain_post_type) . '-cpt.php';
 
+			static::LOG_FLAGS & static::LOG_ADMIN_HOOKS && Logger::log(array('Admin Hooks for Post Types', print_r($file_path, 1), $classname, '#' . is_file($file_path) . '#'), E_USER_NOTICE);
 			if (is_file($file_path)) {
-
 				add_action('add_meta_boxes_' . $post_type, array(__CLASS__, $classname . '__add_meta_boxes'));
 				add_filter('wp_insert_post_data', array(__CLASS__, $classname . '__wp_insert_post_data'), 10, 4);
 			}
@@ -243,7 +244,7 @@ class PatientFilePlugin
 		$post_types = self::get_post_types();
 
 		foreach ($post_types as $post_type => $args) {
-			// error_log(__CLASS__ . '->' . __LINE__ . '->' . "Caps: " . print_r(get_post_type_capabilities((object) $args), 1));
+			static::LOG_FLAGS & static::LOG_INIT && Logger::log("Capabilities: " . print_r(get_post_type_capabilities((object) $args), 1));
 			register_post_type($post_type, $args);
 		}
 	}
@@ -586,7 +587,7 @@ class PatientFilePlugin
 		$settings_class_file = plugin_dir_path(__FILE__) . 'includes' . DIRECTORY_SEPARATOR . 'class-settings.php';
 		if (!is_file($settings_class_file)) {
 			$settings_defaults_file = plugin_dir_path(__FILE__) . 'includes' . DIRECTORY_SEPARATOR . 'class-default-settings.php';
-			if(is_file($settings_defaults_file)) {
+			if (is_file($settings_defaults_file)) {
 				copy($settings_defaults_file, $settings_class_file);
 			}
 		}

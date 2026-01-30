@@ -344,7 +344,6 @@ abstract class CPT_Abstract
 												}
 												$defaults = ['id' => $key, 'name' => $key, 'selected' => empty($value) ? 0 : $value];
 												$params = array_merge($defaults, $params);
-												// error_log(__CLASS__ . '->' . __FUNCTION__ . '->' . __LINE__ . ' ### ' . print_r($params, 1));
 												wp_dropdown_pages($params);
 												break;
 											}

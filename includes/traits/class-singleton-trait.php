@@ -34,9 +34,6 @@ trait Singleton_Trait
 	{
 		if (static::$instance === null) {
 			static::$instance = new static();
-		} else {
-			// static::$instance::$class_name
-			// error_log(__CLASS__ . '->' . __FUNCTION__ . '->' . __LINE__ . ' STATIC: ' . static::$instance::$class_name);
 		}
 
 		return static::$instance;

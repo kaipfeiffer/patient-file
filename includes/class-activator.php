@@ -43,6 +43,14 @@ class Activator
 
 
 	/**
+	 * LOG_UPDATE_PLUGIN
+	 * 
+	 * log plugin update process
+	 */
+	const LOG_UPDATE_PLUGIN = 8;
+
+
+	/**
 	 * LOG_FLAGS
 	 * 
 	 * set logging flags
@@ -51,7 +59,7 @@ class Activator
 			| 1 // LOG_ACTIVATE_MODELS
 			| 2 // LOG_SCAN_POST_TYPES
 			| 4 // LOG_GET_POST_TYPES
-	;
+			| 8 // LOG_UPDATE_PLUGIN
 
 
 	/**
@@ -347,10 +355,11 @@ class Activator
 	{
 		preg_match_all('/[A-Z]/', __NAMESPACE__, $matches);
 		static::$plugin_info = get_plugin_data($plugin_file);
-		static::$plugin_info['prefix']	= strtolower(implode('', $matches[0]));
+		static::$plugin_info['prefix']	= strtolower(implode('', $matches[0])).'_';
 
-		error_log(__CLASS__ . ' # Plugin Version: ' . print_r($matches, 1));
-		error_log(__CLASS__ . ' # Plugin Version: ' . print_r(static::$plugin_info, 1));
+		static::LOG_FLAGS & static::LOG_UPDATE_PLUGIN && Logger::log(' # Plugin Version: ' . print_r($matches, 1));
+		static::LOG_FLAGS & static::LOG_UPDATE_PLUGIN && Logger::log(' # Plugin Version: ' . print_r(static::$plugin_info, 1));
+
 		$version	= get_option(static::$plugin_info['prefix'] . '_version', '0.1.0');
 
 		if ($version < static::$plugin_info['Version']) {
@@ -368,15 +377,15 @@ class Activator
 						)
 					);
 					if ($term_list && !($term_list instanceof \WP_Error)) {
-						error_log(__CLASS__ . ' # ' . json_encode($term_list));
+						static::LOG_FLAGS & static::LOG_UPDATE_PLUGIN && Logger::log(' # ' . json_encode($term_list));
 						$product_term = array_shift($term_list);
-						error_log(__CLASS__ . ' # ' . json_encode($product_term));
+						static::LOG_FLAGS & static::LOG_UPDATE_PLUGIN && Logger::log(' # ' . json_encode($product_term));
 						$product_props = $product_term->term_id;
 					}
 
 					// Falls die Kategorie 'Produkteigenschaften' noch nicht existiert
 					if (!$product_props) {
-						error_log(__CLASS__ . ' # EXISTS NOT');
+						static::LOG_FLAGS & static::LOG_UPDATE_PLUGIN && Logger::log(' # EXISTS NOT');
 						$product_props = wp_insert_category(array(
 							'taxonomy'             => 'product_cat',
 							'cat_name'             => 'Produkteigenschaften',
