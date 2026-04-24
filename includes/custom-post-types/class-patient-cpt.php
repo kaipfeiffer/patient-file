@@ -307,11 +307,11 @@ class Patient_Cpt extends CPT_Abstract
 				mkdir($file_path, 0755, true);
 			}
 			$file_path .= $post->post_name . '.png';
+				error_log('Speichere QR-Code in Datei: ' . $file_path);
 
 			// create QR-Code only if not exists
 			if (!is_file($file_path)) {
-				require Settings::PLUGIN_DIR_PATH . '/vendor/phpqrcode.php';
-				\QRcode::png($post->guid, $file_path, QR_ECLEVEL_L, 4);
+				$result = QrCode_Singleton::get_instance()->write($post->guid, $file_path);
 				update_post_meta($post_id, '_kppf_qr_code_url', str_replace(wp_get_upload_dir()['basedir'], wp_get_upload_dir()['baseurl'], $file_path));
 			}
 		}
