@@ -446,6 +446,11 @@ class PatientFilePlugin
 			require plugin_dir_path(__FILE__) . 'includes' . DIRECTORY_SEPARATOR . 'class-autoloader.php';
 
 			/**
+			 * Composer Autoloader
+			 */
+			require_once plugin_dir_path(__FILE__)  . 'vendor/autoload.php';
+
+			/**
 			 * Provide new php-methods
 			 */
 			if (phpversion() < '8.1') {
@@ -750,7 +755,7 @@ class PatientFilePlugin
 		$settings_class_file = plugin_dir_path(__FILE__) . 'includes' . DIRECTORY_SEPARATOR . 'class-settings.php';
 		if (!is_file($settings_class_file)) {
 			$settings_defaults_file = plugin_dir_path(__FILE__) . 'includes' . DIRECTORY_SEPARATOR . 'class-default-settings.php';
-			if(is_file($settings_defaults_file)) {
+			if (is_file($settings_defaults_file)) {
 				copy($settings_defaults_file, $settings_class_file);
 			}
 		}
