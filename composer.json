@@ -1,5 +1,11 @@
 {
     "require": {
-        "endroid/qr-code": "^6.1"
-    }
+        "endroid/qr-code": "^6.1",
+        "kaipfeiffer/wpbase": "dev-main"
+    },
+    "repositories": [{
+        "name": "repo-name",
+        "type": "vcs",
+        "url": "https://github.com/kaipfeiffer/wpbase.git"
+    }]
 }
