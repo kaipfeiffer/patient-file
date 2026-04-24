@@ -185,7 +185,7 @@ class Autoloader
 		$file_name 			= str_replace('_', '-', strtolower($class_name));
 
 		// abstracts
-		if (str_ends_with($file_name, 'abstract')) {
+		if (str_ends_with($file_name, '-abstract')) {
 			$class_path =  self::$default_path . implode(
 				DIRECTORY_SEPARATOR,
 				array('includes', 'abstracts', 'class-' . $file_name . '.php')
@@ -207,7 +207,7 @@ class Autoloader
 			return $class_path;
 		}
 		// Custom Post Types
-		if (str_ends_with($file_name, 'cpt')) {
+		if (str_ends_with($file_name, '-cpt')) {
 			$class_path =  self::$default_path . implode(
 				DIRECTORY_SEPARATOR,
 				array('includes', 'custom-post-types', 'class-' . $file_name . '.php')
@@ -229,7 +229,7 @@ class Autoloader
 			return $class_path;
 		}
 		// Handlers
-		if (str_ends_with($file_name, 'handler')) {
+		if (str_ends_with($file_name, '-handler')) {
 			$class_path =  self::$default_path . implode(
 				DIRECTORY_SEPARATOR,
 				array('includes', 'handlers', 'class-' . $file_name . '.php')
@@ -251,7 +251,7 @@ class Autoloader
 			return $class_path;
 		}
 		// Interfaces
-		if (str_ends_with($file_name, 'interface')) {
+		if (str_ends_with($file_name, '-interface')) {
 			$class_path =  self::$default_path . implode(
 				DIRECTORY_SEPARATOR,
 				array('includes', 'interfaces', 'class-' . $file_name . '.php')
@@ -273,7 +273,7 @@ class Autoloader
 			return $class_path;
 		}
 		// Resources
-		if (str_ends_with($file_name, 'resource')) {
+		if (str_ends_with($file_name, '-resource')) {
 			$class_path =  self::$default_path . implode(
 				DIRECTORY_SEPARATOR,
 				array('includes', 'resources', 'class-' . $file_name . '.php')
