@@ -181,7 +181,22 @@ class PatientFilePlugin
 				add_filter('wp_insert_post_data', array(__CLASS__, $classname . '__wp_insert_post_data'), 10, 4);
 			}
 		}
+		add_action('change_locale', array(__CLASS__, 'change_locale'));
 		add_filter('postmeta_form_keys', array(__CLASS__, 'postmeta_form_keys'), 9, 2);
+	}
+
+
+	/**
+	 * change_locale
+	 * 
+	 * @static
+	 * @since   0.1.01
+	 */
+	static function change_locale($locale)
+	{
+		self::load_dependencies();
+		static::LOG_FLAGS && Logger::log('change_locale: ' . $locale);
+		Activator::update_plugin(__FILE__);
 	}
 
 
@@ -222,11 +237,6 @@ class PatientFilePlugin
 				return $class_name::POST_TYPES;
 			}
 			static::LOG_FLAGS & static::LOG_ACTIVATE && Logger::log(array('Create new settings file'), E_USER_NOTICE);
-			if (!static::$update_running) {
-				static::$update_running = true;
-				self::load_dependencies();
-				Activator::update_plugin(__FILE__);
-			}
 		}
 		return array();
 	}
@@ -600,6 +610,10 @@ class PatientFilePlugin
 			self::public_hooks();
 
 			if (is_admin()) {
+				if (get_plugin_data(__FILE__, false, false)['Version'] !== Settings::PLUGIN_VERSION) {
+					self::load_dependencies();
+					Activator::update_plugin(__FILE__);
+				}
 				self::admin_hooks();
 			}
 		}
